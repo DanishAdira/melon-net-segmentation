@@ -250,10 +250,14 @@ def get_augmentation_train(augmentations: dict):
     
     return combined_transform
 
-def get_augmentation_validation():
-    return A.Compose([
-        A.Resize(512, 512),
-        A.Normalize((0.5, ), (0.5, )),
-        A.CenterCrop(256, 256),
-        ToTensorV2()
-    ], is_check_shapes=False)
+def get_augmentation_validation(match_train_scale=False):
+    """検証・推論用の前処理。
+    学習側（get_augmentation_train）は Resize(512) -> CenterCrop(256) -> 拡張 -> Resize(512) なので、
+    モデルは「中央256pxを2倍に拡大した網目」で学習している。
+    match_train_scale=True で学習と同じ倍率（出力 512x512）にそろえる。
+    False（既定）で従来どおり（出力 256x256。過去の結果の再現用）。"""
+    tf = [A.Resize(512, 512), A.CenterCrop(256, 256)]
+    if match_train_scale:
+        tf.append(A.Resize(512, 512))
+    tf += [A.Normalize((0.5, ), (0.5, )), ToTensorV2()]
+    return A.Compose(tf, is_check_shapes=False)

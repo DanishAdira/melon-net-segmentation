@@ -72,7 +72,17 @@ def process_file(csv_path: Path, rolling_window: int, monotonic_tolerance: float
         return None
 
     df["days_after_pollination"] = pd.to_numeric(df["days_after_pollination"], errors="coerce")
-    df = df.dropna(subset=["days_after_pollination"]).sort_values("days_after_pollination").reset_index(drop=True)
+    df = df.dropna(subset=["days_after_pollination"])
+
+    # ── days_after_pollinationは日単位のため同日内に多数の同値行が生じる。
+    # sort_valuesのデフォルト(quicksort)は安定ソートではなく同値行の時刻順が崩れるため、
+    # time列をパースした補助列を第2キーに使い、安定ソートで正しい時系列順に並べる。
+    if "time" in df.columns:
+        df["_dt"] = pd.to_datetime(df["time"], format="%Y%m%d-%H%M", errors="coerce")
+        df = df.sort_values(["days_after_pollination", "_dt"], kind="stable").drop(columns="_dt")
+    else:
+        df = df.sort_values("days_after_pollination", kind="stable")
+    df = df.reset_index(drop=True)
 
     if df.empty:
         return None

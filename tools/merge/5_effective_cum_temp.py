@@ -115,7 +115,16 @@ if __name__ == "__main__":
     all_frames = []
 
     for melon_id, group in df.groupby("melon", sort=True):
-        group = group.sort_values("days_after_pollination").reset_index(drop=True)
+        # days_after_pollinationは日単位のため同日内に多数の同値行が生じる。
+        # sort_valuesのデフォルト(quicksort)は安定ソートではなく同値行の時刻順が崩れ、
+        # 以降のcumsum計算まで狂うため、time列があれば補助列を第2キーに使い、
+        # 安定ソートで正しい時系列順に並べる。
+        if "time" in group.columns:
+            group = group.assign(_dt=pd.to_datetime(group["time"], format="%Y%m%d-%H%M", errors="coerce"))
+            group = group.sort_values(["days_after_pollination", "_dt"], kind="stable").drop(columns="_dt")
+        else:
+            group = group.sort_values("days_after_pollination", kind="stable")
+        group = group.reset_index(drop=True)
         days  = group["days_after_pollination"]
 
         eff_temp  = (group["temperature"] - args.base_temperature).clip(lower=0)

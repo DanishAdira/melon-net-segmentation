@@ -289,7 +289,7 @@ if __name__ == "__main__":
     parser.add_argument("--yolo_path", type=str, default="/home/hidayat/MelonNetSegmentation/fruit-detect/results/runs/yolo11n-seg-melon6/weights/best.pt")
     
     # サンプリング用引数
-    parser.add_argument("--period", type=str, default="1h", help="サンプリング間隔 (例: 1h, 30m)")
+    parser.add_argument("--period", type=str, default="5m", help="サンプリング間隔 (例: 1h, 30m)")
     parser.add_argument("--max_lookback", type=int, default=30, help="画像がない場合に遡る最大分数")
     parser.add_argument("--base_time", type=str, default="12:00", help="サンプリングの基準時刻")
     parser.add_argument("--start_date", type=str, default=None, help="計測開始日時をYYYYMMDD または YYYYMMDD-HH 形式で指定 (例: 20250820 / 20250820-06)。指定した場合、この日時より前のデータは除外されます。")

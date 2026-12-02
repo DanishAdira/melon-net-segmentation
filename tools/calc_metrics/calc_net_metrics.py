@@ -160,8 +160,11 @@ def filter_by_harvest_date(image_paths, harvest_date_str):
 
     return filtered_images
 
-def binarize_image(image_array, threshold=100):
-    img_blur = cv2.blur(image_array, (9, 9))
+def binarize_image(image_array, threshold=100, blur=9):
+    """blur: 二値化前の平均ぼかし（既存は9、0で無効）。
+    U-Netの二値マスクに9x9ぼかし→閾値100をかけると線が太り、小さなセル（網目のすき間）が
+    埋まる。網目が密な領域ほど分岐点が消えるので、密度ムラを評価するときは --blur 0 を推奨。"""
+    img_blur = cv2.blur(image_array, (blur, blur)) if blur and blur > 1 else image_array
     _, binary_image = cv2.threshold(img_blur, threshold, 255, cv2.THRESH_BINARY)
     return binary_image
 
@@ -235,7 +238,7 @@ def calculate_orientation_metrics(skelton_image):
 def calculate_overall_density(binary_image):
     return np.sum(binary_image > 0) / binary_image.size
 
-def calculate_all_metrics(image_paths, output_path, melon_id, pollination_date=None):
+def calculate_all_metrics(image_paths, output_path, melon_id, pollination_date=None, blur=9, eps=5):
     """
     画像のリストから全ての指標を計算し、CSVファイルに出力する。
     """
@@ -278,12 +281,12 @@ def calculate_all_metrics(image_paths, output_path, melon_id, pollination_date=N
             print(f"Warning: Could not read {image_path}. Skipping.")
             continue
         
-        binary_image_for_metrics = binarize_image(mask_image)
+        binary_image_for_metrics = binarize_image(mask_image, blur=blur)
         skelton_image = thin_image(binary_image_for_metrics)
 
         # --- 指標の算出 ---
         density = calculate_overall_density(binary_image_for_metrics)
-        branch_points = calculate_branch_points(skelton_image)
+        branch_points = calculate_branch_points(skelton_image, eps=eps)
         v_comp, h_comp, vh_ratio = calculate_orientation_metrics(skelton_image)
 
         # データの格納
@@ -314,6 +317,8 @@ if __name__ == "__main__":
     arg_parse.add_argument("--pollination_date", type=str, default=None, help="交配日をYYYYMMDD形式で指定 (例: 20250815)。")
     arg_parse.add_argument("--harvest_date", type=str, default=None, help="収穫日をYYYYMMDD形式で指定。指定した場合、この日以降のデータは除外されます。")
     arg_parse.add_argument("--start_date", type=str, default=None, help="計測開始日時をYYYYMMDD または YYYYMMDD-HH 形式で指定 (例: 20250820 / 20250820-06)。指定した場合、この日時より前のデータは除外されます。")
+    arg_parse.add_argument("--blur", type=int, default=9, help="二値化前の平均ぼかし（既存9, 0で無効）")
+    arg_parse.add_argument("--eps", type=float, default=5, help="分岐点クラスタ統合のDBSCAN eps（既存5）")
     arg_parse.add_argument("--disable_daylight_filter", action="store_true", help="このフラグを立てると、日中（6時〜18時）のフィルタリングを無効にします。")
     
     args = arg_parse.parse_args()
@@ -340,7 +345,8 @@ if __name__ == "__main__":
     if selected_image_paths:
         calculate_all_metrics(
             image_paths=selected_image_paths, output_path=args.output_path,
-            melon_id=args.melon_id, pollination_date=args.pollination_date
+            melon_id=args.melon_id, pollination_date=args.pollination_date,
+            blur=args.blur, eps=args.eps
         )
     else:
         print("No images were selected based on the criteria.")
