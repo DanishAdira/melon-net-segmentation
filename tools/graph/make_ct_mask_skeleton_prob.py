@@ -15,7 +15,7 @@ make_ct_mask_skeleton.py の別バージョン。網目マスクを make_mask_pr
 
 使い方の例:
   python make_ct_mask_skeleton_prob.py --input_dir ./images/melonA --output_dir ./ct256/melonA \
-      --model_path ../../net-engine/models/best_model.pth --start 20260206 --end 20260330
+      --model_path ../../model_weight/best_model.pth --start 20260206 --end 20260330
 """
 
 import argparse
@@ -24,10 +24,10 @@ from pathlib import Path
 
 
 sys.path.append(str(Path(__file__).resolve().parent))
-from make_ct_mask_skeleton import add_common_args, run  # noqa: E402  （net-engine をパスに追加する）
+from make_ct_mask_skeleton import add_common_args, run  # noqa: E402  （app/ と net-engine をパスに追加する）
 from netcore.inference.models import load_unet  # noqa: E402
 from netcore.inference.segment import predict_mask_prob  # noqa: E402
-from augmentations import get_augmentation_validation  # noqa: E402  (make_ct_mask_skeleton が net-engine をパスに追加済み)
+from augmentations import get_augmentation_validation  # noqa: E402  (make_ct_mask_skeleton が app/ をパスに追加済み)
 
 
 def main():

@@ -47,8 +47,8 @@ import pandas as pd
 from PIL import Image
 from tqdm import tqdm
 
-# 網目の解析・描画の本体は net-engine/netcore にある（gradio アプリと共通）
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "net-engine"))
+# 網目の解析・描画の本体は app/netcore にある（gradio アプリと共通）
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app"))
 from netcore.analysis.binarize import binarize_image, thin_image  # noqa: E402
 from netcore.analysis.graph import build_cell_graph, build_skeleton_graph  # noqa: E402
 from netcore.analysis.metrics import (METRIC_LABELS, cell_graph_stats, compute_metrics,  # noqa: E402

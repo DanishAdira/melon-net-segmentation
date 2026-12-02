@@ -14,7 +14,7 @@ from scipy.spatial import Voronoi
 from scipy.optimize import linear_sum_assignment
 
 # 二値化・細線化・グラフ化は netcore（gradio アプリと共通）
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "net-engine"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app"))
 from netcore.analysis.binarize import binarize_image, thin_image  # noqa: E402
 from netcore.analysis.graph import build_skeleton_graph  # noqa: E402
 

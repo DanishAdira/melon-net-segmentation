@@ -25,7 +25,7 @@
 
 使い方の例:
   python make_ct_mask_skeleton.py --input_dir ./images/melonA --output_dir ./ct/melonA \
-      --model_path ../../net-engine/models/best_model.pth --start 20260206 --end 20260330
+      --model_path ../../model_weight/best_model.pth --start 20260206 --end 20260330
 """
 
 import argparse
@@ -43,8 +43,8 @@ from tqdm import tqdm
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 # 切り抜き・細線化・描画は netcore（gradio アプリと共通）を使う
-# 網目の解析・描画の本体は net-engine/netcore にある（gradio アプリと共通）
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "net-engine"))
+# 網目の解析・描画の本体は app/netcore にある（gradio アプリと共通）
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "app"))
 sys.path.append(str(Path(__file__).resolve().parents[1] / "segmentation"))
 from netcore.analysis.binarize import binarize_image, thin_image  # noqa: E402
 from netcore.analysis.graph import build_skeleton_graph  # noqa: E402

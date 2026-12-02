@@ -145,7 +145,7 @@ $\varepsilon$ が大きいと、網目が密な領域で隣り合う別々の分
 
 ## 7. 実装との対応
 
-処理の本体は `net-engine/netcore` にあり、gradio アプリ（`net-engine/app`）と CLI（`tools/graph`）の両方がこれを使う。
+処理の本体は `app/netcore`（gradio アプリの別リポジトリ）にあり、gradio アプリ（`app/gradio`）と CLI（`tools/graph`）の両方がこれを使う。
 
 | 段階 | 実装 |
 |---|---|

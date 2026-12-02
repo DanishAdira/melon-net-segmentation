@@ -1,3 +1,24 @@
 notebooks/
 __pycache__/
 *.pyc
+
+# モデルの重み
+*.pt
+*.pth
+# 共有の重みの置き場所（git に入れない）
+/model_weight/
+
+# gradio アプリ（app/ は独立した別の git リポジトリで管理する）
+/app/
+
+# tools/run の実行ログ・コマンド・結果（スクリプト本体 run_*.py は追跡する）
+tools/run/batch_logs/
+tools/run/commands/
+tools/run/results/
+
+# 作業用の一時フォルダ
+tools/_temp/
+
+# 隠しファイル・フォルダ（.vscode/settings.json など）。.gitignore 自体は追跡する
+.*
+!.gitignore
